@@ -1,0 +1,27 @@
+<div class="review-card {% if new is defined and new %}new{% endif %}" id="review-{{ review.id }}">
+  <div class="review-header">
+    <div>
+      <strong>{{ review.guest_name }}</strong>
+      {% if review.room_number %}
+        <span class="room-tag">Room {{ review.room_number }}</span>
+      {% endif %}
+    </div>
+    <div class="review-meta">
+      <span class="category-tag">{{ review.category | title }}</span>
+      <span class="date">{{ review.created_at.strftime("%b %d, %Y") }}</span>
+      <button
+        class="delete-btn"
+        hx-delete="/reviews/{{ review.id }}"
+        hx-target="#review-{{ review.id }}"
+        hx-swap="outerHTML"
+        hx-confirm="Delete this review?"
+      >✕</button>
+    </div>
+  </div>
+  <div class="stars">
+    {% for i in [1,2,3,4,5] %}
+      <span class="{% if i <= review.rating %}star-filled{% else %}star-empty{% endif %}">★</span>
+    {% endfor %}
+  </div>
+  <p class="review-comment">{{ review.comment }}</p>
+</div>

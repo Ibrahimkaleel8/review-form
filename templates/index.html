@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Hotel Reviews{% endblock %}
+
+{% block content %}
+
+<!-- Stats -->
+<section class="stats">
+  <div class="stat-box">
+    <span class="stat-number">{{ total or 0 }}</span>
+    <span class="stat-label">Total Reviews</span>
+  </div>
+  <div class="stat-box">
+    <span class="stat-number">{{ avg_rating or "—" }}</span>
+    <span class="stat-label">Average Rating</span>
+  </div>
+</section>
+
+<!-- Review Form -->
+<section class="card">
+  <h2>Leave a Review</h2>
+
+  <form
+    hx-post="/reviews"
+    hx-target="#reviews-list"
+    hx-swap="afterbegin"
+    hx-on::after-request="if(event.detail.successful){ this.reset(); document.getElementById('success-msg').classList.remove('hidden'); setTimeout(()=>document.getElementById('success-msg').classList.add('hidden'),3000) }"
+  >
+    <div class="form-row">
+      <div class="form-group">
+        <label for="guest_name">Your Name *</label>
+        <input type="text" id="guest_name" name="guest_name" placeholder="John Doe" required />
+      </div>
+      <div class="form-group">
+        <label for="room_number">Room Number</label>
+        <input type="text" id="room_number" name="room_number" placeholder="e.g. 204" />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="category">Category *</label>
+        <select id="category" name="category" required>
+          <option value="">Select category</option>
+          <option value="cleanliness">Cleanliness</option>
+          <option value="service">Service</option>
+          <option value="food">Food &amp; Dining</option>
+          <option value="amenities">Amenities</option>
+          <option value="location">Location</option>
+          <option value="overall">Overall Experience</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Rating *</label>
+        <div class="star-rating">
+          {% for i in [1,2,3,4,5] %}
+          <input type="radio" id="star{{ i }}" name="rating" value="{{ i }}" required />
+          <label for="star{{ i }}">★</label>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="comment">Your Review *</label>
+      <textarea id="comment" name="comment" rows="4" placeholder="Tell us about your stay..." required></textarea>
+    </div>
+
+    <button type="submit" class="btn">Submit Review</button>
+  </form>
+
+  <p id="success-msg" class="success-msg hidden">✓ Review submitted successfully!</p>
+</section>
+
+<!-- Filters -->
+<section class="filters">
+  <h2>All Reviews</h2>
+  <div class="filter-row">
+    <select
+      hx-get="/reviews"
+      hx-target="#reviews-list"
+      hx-swap="innerHTML"
+      hx-include="[name='rating']"
+      name="category"
+    >
+      <option value="all">All Categories</option>
+      <option value="cleanliness">Cleanliness</option>
+      <option value="service">Service</option>
+      <option value="food">Food &amp; Dining</option>
+      <option value="amenities">Amenities</option>
+      <option value="location">Location</option>
+      <option value="overall">Overall Experience</option>
+    </select>
+
+    <select
+      hx-get="/reviews"
+      hx-target="#reviews-list"
+      hx-swap="innerHTML"
+      hx-include="[name='category']"
+      name="rating"
+    >
+      <option value="">All Ratings</option>
+      <option value="5">★★★★★ (5)</option>
+      <option value="4">★★★★ (4)</option>
+      <option value="3">★★★ (3)</option>
+      <option value="2">★★ (2)</option>
+      <option value="1">★ (1)</option>
+    </select>
+  </div>
+</section>
+
+<!-- Reviews List -->
+<div id="reviews-list">
+  {% include "partials/reviews_list.html" %}
+</div>
+
+{% endblock %}
